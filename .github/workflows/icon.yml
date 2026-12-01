@@ -3,7 +3,7 @@ name: Install app icon
 on:
   workflow_dispatch:
   push:
-    paths: ["icon.trigger"]
+    paths: ["icon.svg", ".github/workflows/icon.yml", "icon.trigger"]
 
 permissions:
   contents: write
@@ -13,15 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download and convert icon
+      - name: Install rasterizer
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+      - name: Convert SVG to PNG
         run: |
-          curl -sL --fail "https://mistralaichatupprodswe.blob.core.windows.net/chat-images/assistant/d3/50/74/d350746a-9b15-4fb0-bd7a-136522716a0c/08d2aef5-8d46-45da-ac51-be16959d7c30/5c69e4c4-c50e-4faa-8832-fa3e7f4ca8ca/cc91e2c4-22f7-4fc2-8e7e-40358b5a9a03.jpg" -o /tmp/icon.jpg
-          convert /tmp/icon.jpg -resize 180x180^ -gravity center -extent 180x180 apple-touch-icon.png
-          identify apple-touch-icon.png
+          rsvg-convert -w 180 -h 180 icon.svg > apple-touch-icon.png
+          file apple-touch-icon.png
       - name: Commit icon
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add apple-touch-icon.png
-          git commit -m "Icône app Bike in Paris (apple-touch-icon 180x180)" || echo "no change"
+          git commit -m "Icône Bike in Paris (apple-touch-icon 180x180)" || echo "no change"
           git push

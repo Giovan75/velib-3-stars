@@ -139,8 +139,6 @@
           <option value="work">💼 Travail</option>
           <option value="geo">📍 Position actuelle</option>
         </select>
-        <label>🔗 Proxy API personnalisé (optionnel)</label>
-        <input id="inProxy" type="text" placeholder="https://bikeinparis.votre-compte.workers.dev" />
         <div class="hint">Les adresses sont enregistrées sur votre téléphone (localStorage) — rien n'est envoyé ailleurs. Les lieux sont géocodés via api-adresse.data.gouv.fr.</div>
         <button class="btn-main" id="btnSave">💾 Enregistrer</button>
         <button class="btn-close" id="btnCloseSettings">Fermer</button>
@@ -410,7 +408,6 @@
       });
       function openSettings() {
         $("inHome").value = home.label || ""; $("inWork").value = work ? work.label : ""; $("inDefault").value = defMode;
-        $("inProxy").value = customAPI || "";
         $("ovSettings").style.display = "flex";
       }
       $("btnSettings").onclick = openSettings;
@@ -420,7 +417,6 @@
       $("btnSave").onclick = async () => {
         const hq = $("inHome").value.trim(), wq = $("inWork").value.trim();
         defMode = $("inDefault").value; store.set("default", defMode);
-        customAPI = $("inProxy").value.trim(); store.set("apiproxy", customAPI);
         sessionStorage.removeItem("velibMode");
         if (hq) { const p = await geocode(hq); if (p) { home = p; store.set("home", p); } }
         if (wq) { const p = await geocode(wq); if (p) { work = p; store.set("work", p); } else { work = null; store.set("work", null); } }

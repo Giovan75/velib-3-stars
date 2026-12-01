@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#10b981"/>
+  </linearGradient></defs>
+  <rect width="180" height="180" fill="url(#g)"/>
+  <circle cx="90" cy="102" r="62" fill="#ffffff" opacity="0.05"/>
+  <g fill="#f5b942">
+    <polygon transform="translate(54,42)" points="0,-12 2.9,-4 11.4,-3.7 4.8,1.5 7.1,9.7 0,5 -7.1,9.7 -4.8,1.5 -11.4,-3.7 -2.9,-4"/>
+    <polygon transform="translate(90,34)" points="0,-12 2.9,-4 11.4,-3.7 4.8,1.5 7.1,9.7 0,5 -7.1,9.7 -4.8,1.5 -11.4,-3.7 -2.9,-4"/>
+    <polygon transform="translate(126,42)" points="0,-12 2.9,-4 11.4,-3.7 4.8,1.5 7.1,9.7 0,5 -7.1,9.7 -4.8,1.5 -11.4,-3.7 -2.9,-4"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none">
+    <circle cx="52" cy="120" r="22"/>
+    <circle cx="128" cy="120" r="22"/>
+    <path d="M52 120 L72 74"/>
+    <path d="M64 70 L84 70" stroke-width="9"/>
+    <path d="M72 74 L112 74"/>
+    <path d="M112 74 L128 120"/>
+    <path d="M112 74 L122 64"/>
+    <path d="M115 60 L129 68"/>
+    <path d="M72 74 L90 120"/>
+    <path d="M52 120 L90 120"/>
+  </g>
+  <circle cx="90" cy="120" r="6" fill="#ffffff"/>
+</svg>
