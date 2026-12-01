@@ -185,6 +185,8 @@
     <script>
       const API = "/api";
       const VELIB_API = "https://tdqr.ovh/api";
+      // Sur GitHub Pages (statique), on passe par le proxy Netlify qui a l'autorisation CORS
+      const PROXY = location.hostname.endsWith(".github.io") ? "https://3stars-bike-paris.netlify.app" : "";
       const DEFAULT_HOME = { lat: 48.89883, lon: 2.37933, label: "128 bd Macdonald" };
       const $ = (id) => document.getElementById(id);
       const store = {
@@ -217,8 +219,9 @@
         }
         const direct = VELIB_API + url.slice(4);
         const proxied = "https://api.allorigins.win/raw?url=" + encodeURIComponent(direct);
+        const viaNetlify = PROXY + url;
         const atts = sessionStorage.velibMode === "direct" ? [direct]
-          : sessionStorage.velibMode === "proxied" ? [proxied] : [url, direct, proxied];
+          : sessionStorage.velibMode === "proxied" ? [proxied] : [viaNetlify, direct, proxied];
         for (const t of atts) {
           try {
             const r = await fetch(t);
