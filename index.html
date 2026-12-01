@@ -134,6 +134,8 @@
           <option value="work">💼 Travail</option>
           <option value="geo">📍 Position actuelle</option>
         </select>
+        <label>🔗 Proxy API personnalisé (optionnel)</label>
+        <input id="inProxy" type="text" placeholder="https://bikeinparis.votre-compte.workers.dev" />
         <div class="hint">Les adresses sont enregistrées sur votre téléphone (localStorage) — rien n'est envoyé ailleurs. Les lieux sont géocodés via api-adresse.data.gouv.fr.</div>
         <button class="btn-main" id="btnSave">💾 Enregistrer</button>
         <button class="btn-close" id="btnCloseSettings">Fermer</button>
@@ -205,6 +207,12 @@
       let work = store.get("work", null);
       let defMode = store.get("default", "home");
       let pos = null, lastAll = null, lastPos = null, geoTimer = null, searchToken = 0;
+      let customAPI = store.get("apiproxy", "");
+      // fetch avec délai maximum : jamais de chargement infini
+      async function fetchT(url, ms) {
+        const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+        try { return await fetch(url, { signal: ac.signal }); } finally { clearTimeout(t); }
+      }
 
       const setMsg = (t, cls) => { const m = $("msg"); m.textContent = t; m.className = "msg show " + cls; };
       const clearMsg = () => { $("msg").className = "msg"; };
@@ -228,16 +236,18 @@
         const direct = VELIB_API + url.slice(4);
         const proxied = "https://api.allorigins.win/raw?url=" + encodeURIComponent(direct);
         const alt = "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(direct);
-        const atts = sessionStorage.velibMode === "direct" ? [direct]
+        const custom = customAPI ? customAPI.replace(/\/+$/, "") + url : null;
+        const atts = custom ? [custom, direct, proxied, alt]
+          : sessionStorage.velibMode === "direct" ? [direct, proxied, alt]
           : sessionStorage.velibMode === "proxied" ? [proxied, alt]
-          : sessionStorage.velibMode === "alt" ? [alt] : [direct, proxied, alt];
+          : [direct, proxied, alt];
         for (const t of atts) {
           try {
-            const r = await fetch(t);
+            const r = await fetchT(t, 9000);
             if (!r.ok) continue;
             const j = await r.json();
             if (j && j.success === false) continue;
-            if (t === direct) sessionStorage.velibMode = "direct"; else if (t === proxied) sessionStorage.velibMode = "proxied"; else if (t === alt) sessionStorage.velibMode = "alt";
+            if (t === direct) sessionStorage.velibMode = "direct"; else if (t === proxied) sessionStorage.velibMode = "proxied";
             return j;
           } catch (e) {}
         }
@@ -395,6 +405,7 @@
       });
       function openSettings() {
         $("inHome").value = home.label || ""; $("inWork").value = work ? work.label : ""; $("inDefault").value = defMode;
+        $("inProxy").value = customAPI || "";
         $("ovSettings").style.display = "flex";
       }
       $("btnSettings").onclick = openSettings;
@@ -404,6 +415,8 @@
       $("btnSave").onclick = async () => {
         const hq = $("inHome").value.trim(), wq = $("inWork").value.trim();
         defMode = $("inDefault").value; store.set("default", defMode);
+        customAPI = $("inProxy").value.trim(); store.set("apiproxy", customAPI);
+        sessionStorage.removeItem("velibMode");
         if (hq) { const p = await geocode(hq); if (p) { home = p; store.set("home", p); } }
         if (wq) { const p = await geocode(wq); if (p) { work = p; store.set("work", p); } else { work = null; store.set("work", null); } }
         $("ovSettings").style.display = "none";
@@ -557,6 +570,14 @@
         out.innerHTML = "";
         diagLog(out, "⏳ Tests en cours…");
         sessionStorage.removeItem("velibMode");
+        // 0. Proxy personnalisé (s'il est configuré dans les réglages)
+        if (customAPI) {
+          try { const r = await fetchT(customAPI.replace(/\/+$/, "") + "/api/health", 9000);
+            if (r.ok) { const j = await r.json();
+              diagLog(out, j.success ? "✅ <b>Proxy personnalisé</b> : OK — l'app utilisera ce chemin" : "❌ <b>Proxy personnalisé</b> : réponse inattendue");
+            } else diagLog(out, "❌ <b>Proxy personnalisé</b> : HTTP " + r.status);
+          } catch (e) { diagLog(out, "❌ <b>Proxy personnalisé</b> : inaccessible"); }
+        } else diagLog(out, "ℹ️ <b>Proxy personnalisé</b> : non configuré (voir ⚙️ Réglages)");
         // 1. Proxy local (/api) — présent seulement sur un hébergement avec proxy
         try { const r = await fetch("/api/health");
           if (r.ok) { const j = await r.json(); diagLog(out, "✅ <b>Proxy local /api</b> : OK" + (j.success ? "" : " (réponse inattendue)")); }
