@@ -118,6 +118,7 @@
     <div class="foot">
       Données : notes ⭐ de l'application Vélib, via l'API Velibest (tdqr.ovh) — source tierce non officielle.
       Le site velibest.fr reste la référence en cas de dysfonctionnement.
+      <br><button id="btnDiag" style="background:none;border:none;color:#0e7490;font-size:.76rem;text-decoration:underline;cursor:pointer;padding:0">🩺 Diagnostic réseau</button>
     </div>
 
     <div class="overlay" id="ovSettings" style="display:none">
@@ -170,6 +171,15 @@
         <h2>🅿️ Où garer le vélo</h2>
         <div id="parkList"></div>
         <button class="btn-close" id="btnClosePark">Fermer</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ovDiag" style="display:none">
+      <div class="sheet">
+        <h2>🩺 Diagnostic réseau</h2>
+        <div id="diagOut" class="steps">Touchez « Lancer les tests » pour vérifier chaque chemin d'accès à l'API.</div>
+        <button class="btn-main" id="btnRunDiag">▶️ Lancer les tests</button>
+        <button class="btn-close" id="btnCloseDiag">Fermer</button>
       </div>
     </div>
 
@@ -536,6 +546,40 @@
       $("ovPark").addEventListener("click", (e) => { if (e.target === $("ovPark")) $("ovPark").style.display = "none"; });
       $("btnCloseGuide").onclick = () => { $("ovGuide").style.display = "none"; };
       $("ovGuide").addEventListener("click", (e) => { if (e.target === $("ovGuide")) $("ovGuide").style.display = "none"; });
+      // —— Diagnostic réseau : teste chaque chemin d'accès à l'API ——
+      function diagLog(out, s) { out.innerHTML += "<div style='padding:6px 0;border-bottom:1px solid #f1f5f9'>" + s + "</div>"; }
+      async function runDiag() {
+        const out = $("diagOut");
+        out.innerHTML = "";
+        diagLog(out, "⏳ Tests en cours…");
+        sessionStorage.removeItem("velibMode");
+        // 1. Proxy local (/api) — présent seulement sur un hébergement avec proxy
+        try { const r = await fetch("/api/health");
+          if (r.ok) { const j = await r.json(); diagLog(out, "✅ <b>Proxy local /api</b> : OK" + (j.success ? "" : " (réponse inattendue)")); }
+          else diagLog(out, "ℹ️ <b>Proxy local /api</b> : absent (HTTP " + r.status + ") — normal sur GitHub Pages");
+        } catch (e) { diagLog(out, "ℹ️ <b>Proxy local /api</b> : absent — normal sur GitHub Pages"); }
+        // 2. Appel direct à l'API Vélibest
+        try { const r = await fetch("https://tdqr.ovh/api/health");
+          if (r.ok) { const j = await r.json();
+            if (j.success) { diagLog(out, "✅ <b>API directe</b> : OK — l'app utilisera ce chemin"); sessionStorage.velibMode = "direct"; }
+            else diagLog(out, "❌ <b>API directe</b> : réponse inattendue");
+          } else diagLog(out, "❌ <b>API directe</b> : HTTP " + r.status);
+        } catch (e) { diagLog(out, "❌ <b>API directe</b> : " + (/Failed to fetch|Load failed/i.test(e.message) ? "bloquée (CORS)" : e.message)); }
+        // 3. Proxy public AllOrigins
+        try { const r = await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent("https://tdqr.ovh/api/health"));
+          if (r.ok) { const t = await r.text();
+            try { const j = JSON.parse(t);
+              if (j.success) { diagLog(out, "✅ <b>Proxy AllOrigins</b> : OK — l'app utilisera ce chemin"); if (!sessionStorage.velibMode) sessionStorage.velibMode = "proxied"; }
+              else diagLog(out, "❌ <b>Proxy AllOrigins</b> : réponse invalide");
+            } catch (err) { diagLog(out, "❌ <b>Proxy AllOrigins</b> : contenu non-JSON — " + t.slice(0, 50).replace(/</g, "&lt;") + "…"); }
+          } else diagLog(out, "❌ <b>Proxy AllOrigins</b> : HTTP " + r.status);
+        } catch (e) { diagLog(out, "❌ <b>Proxy AllOrigins</b> : " + (/Failed to fetch|Load failed/i.test(e.message) ? "inaccessible" : e.message)); }
+        diagLog(out, "🏁 Terminé. Mode mémorisé : <b>" + (sessionStorage.velibMode || "aucun") + "</b>. Fermez puis touchez 🏠 Domicile pour relancer une recherche.");
+      }
+      $("btnDiag").onclick = () => { $("ovDiag").style.display = "flex"; };
+      $("btnRunDiag").onclick = runDiag;
+      $("btnCloseDiag").onclick = () => { $("ovDiag").style.display = "none"; };
+      $("ovDiag").addEventListener("click", (e) => { if (e.target === $("ovDiag")) $("ovDiag").style.display = "none"; });
       if (sessionStorage.getItem("autoGeo") === "1") { sessionStorage.removeItem("autoGeo"); goGeo(); }
       else if (defMode === "work" && work) goWork();
       else if (defMode === "geo") goGeo();
