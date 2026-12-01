@@ -227,15 +227,17 @@
         }
         const direct = VELIB_API + url.slice(4);
         const proxied = "https://api.allorigins.win/raw?url=" + encodeURIComponent(direct);
+        const alt = "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(direct);
         const atts = sessionStorage.velibMode === "direct" ? [direct]
-          : sessionStorage.velibMode === "proxied" ? [proxied] : [direct, proxied];
+          : sessionStorage.velibMode === "proxied" ? [proxied, alt]
+          : sessionStorage.velibMode === "alt" ? [alt] : [direct, proxied, alt];
         for (const t of atts) {
           try {
             const r = await fetch(t);
             if (!r.ok) continue;
             const j = await r.json();
             if (j && j.success === false) continue;
-            if (t === direct) sessionStorage.velibMode = "direct"; else if (t === proxied) sessionStorage.velibMode = "proxied";
+            if (t === direct) sessionStorage.velibMode = "direct"; else if (t === proxied) sessionStorage.velibMode = "proxied"; else if (t === alt) sessionStorage.velibMode = "alt";
             return j;
           } catch (e) {}
         }
@@ -267,7 +269,9 @@
           setMsg("Impossible de joindre l'API Vélib (" + e.message + "). Vérifiez la connexion puis rechargez la page.", "err");
           $("results").innerHTML = ""; return; }
         if (tok !== searchToken) return;
-        const stations = (data.data || []).filter(s => s.mechanical_bikes > 0)
+        // Pré-filtrage clé : quality_mechanical = nombre de mécaniques bien notés dans la station.
+        // On ne questionne que les stations susceptibles d'avoir des 3 étoiles : ~5 requêtes au lieu de 20+.
+        const stations = (data.data || []).filter(s => s.mechanical_bikes > 0 && (s.quality_mechanical ?? 0) > 0)
           .map(s => ({ ...s, d: hav(p.lat, p.lon, s.latitude, s.longitude) })).sort((a, b) => a.d - b.d);
         const all = []; let html = "";
         for (const s of stations) {
