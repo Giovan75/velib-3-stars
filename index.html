@@ -2,67 +2,206 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vélib verts 3 ⭐ autour de moi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="theme-color" content="#0e7490" />
+    <title>Bike in Paris</title>
     <style>
-      :root { font-family: system-ui, sans-serif; color: #111827; background: #f0f4f8; }
-      body { margin: 0; padding: 16px; max-width: 720px; margin-inline: auto; }
-      h1 { font-size: 1.3rem; margin: 0 0 4px; }
-      .sub { color: #555; font-size: .85rem; margin-bottom: 14px; }
-      .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-      input[type=text] { flex: 1; min-width: 200px; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: .95rem; }
-      button { padding: 9px 14px; border: none; border-radius: 8px; background: #0e7490; color: #fff; font-size: .95rem; cursor: pointer; }
-      button:hover { background: #155e75; }
-      button.sec { background: #64748b; }
-      button.sec:hover { background: #475569; }
-      button.top { background: #b45309; }
-      button.top:hover { background: #92400e; }
-      .topcard { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #f59e0b; }
-      .card { background: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-      .card h2 { font-size: 1.02rem; margin: 0 0 2px; }
-      .dist { color: #0e7490; font-size: .85rem; font-weight: 600; }
-      ul { list-style: none; padding: 0; margin: 8px 0 0; }
-      li { padding: 6px 8px; border-left: 3px solid #16a34a; margin-bottom: 5px; background: #f8fafc; border-radius: 0 6px 6px 0; font-size: .92rem; }
-      .bike { color: #64748b; font-size: .82rem; }
-      .ok { color: #16a34a; font-weight: 600; }
-      .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: .9rem; }
+      :root { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f0f4f8; }
+      body { margin: 0; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); max-width: 720px; margin-inline: auto; }
+      header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-top: 4px; }
+      header .hdr-left { display: flex; gap: 8px; justify-self: start; }
+      header .hdr-right { display: flex; gap: 8px; justify-self: end; }
+      .brand { text-align: center; padding: 6px 0 2px; }
+      .brand h1 {
+        font-size: 1.85rem; margin: 0; font-weight: 700; letter-spacing: -.045em;
+        color: #0f172a;
+      }
+      .stars-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
+      .stars-row .line { width: 26px; height: 1px; background: #cbd5e1; }
+      .stars-row svg { color: #f5b942; }
+      .icon-btn { background: #fff; border: 1px solid #e2e8f0; width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
+      .sub { color: #94a3b8; font-size: .68rem; margin: 10px 0 14px; text-align: center;
+        text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+      input[type=text] { flex: 1; min-width: 180px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: .95rem; }
+      input::placeholder { color: #94a3b8; }
+      .seg { display: flex; gap: 8px; margin-bottom: 8px; }
+      .seg button { flex: 1; padding: 10px 4px; border: none; border-radius: 10px; background: #e2e8f0; color: #334155; font-size: .85rem; font-weight: 600; cursor: pointer; }
+      .seg button.on { background: #0e7490; color: #fff; }
+      .msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; font-size: .88rem; display: none; }
+      .msg.show { display: block; }
       .err { background: #fee2e2; color: #991b1b; }
       .info { background: #dbeafe; color: #1e40af; }
-      .foot { color: #94a3b8; font-size: .78rem; margin-top: 16px; line-height: 1.5; }
+      .topcard { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 2px solid #f59e0b; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; }
+      .topcard h2 { font-size: 1rem; margin: 0 0 2px; }
+      .dist { color: #0e7490; font-size: .85rem; font-weight: 600; }
+      .card { background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+      .card h2 { font-size: 1rem; margin: 0 0 2px; display: flex; justify-content: space-between; gap: 6px; }
+      .card h2 .d { color: #0e7490; font-size: .85rem; white-space: nowrap; }
+      ul { list-style: none; padding: 0; margin: 8px 0 0; }
+      li { padding: 6px 8px; border-left: 3px solid #16a34a; margin-bottom: 5px; background: #f8fafc; border-radius: 0 6px 6px 0; font-size: .92rem; }
+      li.nav { cursor: pointer; }
+      li.nav:active { background: #ecfdf5; }
+      .navhint { font-size: .68rem; color: #94a3b8; margin-top: 2px; }
+      .steps-guide .gstep { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+      .steps-guide .gstep:last-child { border-bottom: none; }
+      .garrow { font-size: 1.7rem; width: 36px; text-align: center; flex-shrink: 0; }
+      .gtxt { flex: 1; min-width: 0; }
+      .gname { font-weight: 700; font-size: .95rem; }
+      .gdist { color: #0e7490; font-weight: 800; font-size: .92rem; white-space: nowrap; }
+      .gmark { font-size: .75rem; color: #64748b; margin-top: 1px; }
+      .garrive { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-weight: 700; font-size: .92rem; }
+      .gtotal { color: #94a3b8; font-size: .78rem; margin-top: 4px; }
+      .icon-btn.park { background: #1d4ed8; color: #fff; font-weight: 900; font-size: .95rem; }
+      .park-st { cursor: pointer; }
+      .park-st:active { background: #ecfdf5; }
+      .bike { color: #64748b; font-size: .82rem; }
+      .ok { color: #16a34a; font-weight: 600; }
+      .scroller-hint { text-align: center; color: #94a3b8; font-size: .8rem; margin: 4px 0 10px; }
+      .foot { color: #94a3b8; font-size: .76rem; margin-top: 14px; line-height: 1.5; }
+      .spinner { width: 30px; height: 30px; margin: 20px auto; border-radius: 50%;
+        border: 3px solid #e2e8f0; border-top-color: #0e7490; animation: spin .8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .overlay { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+      .sheet { background: #fff; width: 100%; max-width: 480px; border-radius: 20px 20px 0 0;
+        padding: 18px 18px max(18px, env(safe-area-inset-bottom)); max-height: 85%; overflow-y: auto; }
+      .sheet h2 { margin: 0 0 12px; font-size: 1.05rem; }
+      .sheet label { display: block; font-size: .8rem; font-weight: 700; color: #334155; margin: 12px 0 4px; }
+      .sheet input, .sheet select { width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: .95rem; }
+      .sheet input:focus, .sheet select:focus { outline: none; border-color: #0e7490; }
+      .btn-main { margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 12px;
+        background: #0e7490; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; }
+      .btn-close { margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 12px;
+        background: #f1f5f9; color: #334155; font-size: .9rem; cursor: pointer; }
+      .steps { font-size: .9rem; line-height: 1.65; color: #334155; }
+      .steps b { color: #0e7490; }
+      .hint { font-size: .74rem; color: #94a3b8; margin-top: 8px; line-height: 1.45; }
     </style>
   </head>
   <body>
-    <h1>🚲 Vélib verts 3 ⭐ autour de moi</h1>
-    <div class="sub">Vélos mécaniques (verts) notés 3 étoiles, avec borne, station, distance et dernier avis.</div>
+    <header>
+      <div class="hdr-left"></div>
+      <div class="brand">
+        <h1>Bike in Paris</h1>
+        <div class="stars-row">
+          <span class="line"></span>
+          <svg width="42" height="14" viewBox="0 0 42 14" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round" aria-label="3 étoiles">
+            <path d="M7 1.6 L8.6 5.6 12.9 6 9.7 8.7 10.6 12.9 7 10.8 3.4 12.9 4.3 8.7 1.1 6 5.4 5.6 Z" />
+            <path d="M21 1.6 L22.6 5.6 26.9 6 23.7 8.7 24.6 12.9 21 10.8 17.4 12.9 18.3 8.7 15.1 6 19.4 5.6 Z" />
+            <path d="M35 1.6 L36.6 5.6 40.9 6 37.7 8.7 38.6 12.9 35 10.8 31.4 12.9 32.3 8.7 29.1 6 33.4 5.6 Z" />
+          </svg>
+          <span class="line"></span>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <button class="icon-btn park" id="btnPark" title="Stationner le vélo">P</button>
+      <button class="icon-btn" id="btnInstall" title="Installer sur iPhone">📲</button>
+        <button class="icon-btn" id="btnSettings" title="Réglages">⚙️</button>
+      </div>
+    </header>
+    <div class="sub">Vélos verts · 3 étoiles · borne & avis</div>
 
-    <div class="controls">
-      <input id="place" type="text" placeholder="Où êtes-vous ? (adresse, gare, quartier…)" />
-      <button id="btnGeo">📍 Position actuelle</button>
-      <button id="btnHome" class="sec">🏠 Domicile</button>
+    <div class="seg">
+      <button id="segGeo">📍 Position</button>
+      <button id="segHome">🏠 Domicile</button>
+      <button id="segWork">💼 Travail</button>
     </div>
     <div class="controls">
-      <button id="btnSearch">Chercher les Vélib</button>
-      <button id="btnTop" class="top">🏆 Top choix</button>
+      <input id="place" type="text" placeholder=" taper un lieu… (recherche auto)" autocomplete="off" />
     </div>
-    <div id="msg"></div>
+    <div id="msg" class="msg"></div>
+    <div id="top3"></div>
+    <div class="scroller-hint">⬇️ Faites défiler pour voir toutes les stations</div>
     <div id="results"></div>
     <div class="foot">
       Données : notes ⭐ de l'application Vélib, via l'API Velibest (tdqr.ovh) — source tierce non officielle.
-      Domicile par défaut : 128 bd Macdonald, Paris 19e. Les notes n'étant pas publiées par l'API officielle Vélib,
-      le site velibest.fr reste la référence en cas de dysfonctionnement.
+      Le site velibest.fr reste la référence en cas de dysfonctionnement.
     </div>
+
+    <div class="overlay" id="ovSettings" style="display:none">
+      <div class="sheet">
+        <h2>⚙️ Réglages</h2>
+        <label>🏠 Adresse du domicile</label>
+        <input id="inHome" type="text" placeholder="ex : 128 bd Macdonald, Paris" />
+        <label>💼 Adresse du travail</label>
+        <input id="inWork" type="text" placeholder="ex : 12 rue de Rivoli, Paris" />
+        <label>🚀 Ouverture par défaut</label>
+        <select id="inDefault">
+          <option value="home">🏠 Domicile</option>
+          <option value="work">💼 Travail</option>
+          <option value="geo">📍 Position actuelle</option>
+        </select>
+        <div class="hint">Les adresses sont enregistrées sur votre téléphone (localStorage) — rien n'est envoyé ailleurs. Les lieux sont géocodés via api-adresse.data.gouv.fr.</div>
+        <button class="btn-main" id="btnSave">💾 Enregistrer</button>
+        <button class="btn-close" id="btnCloseSettings">Fermer</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ovInstall" style="display:none">
+      <div class="sheet">
+        <h2>📲 Installer sur l'écran d'accueil</h2>
+        <div class="steps">
+          <b>Dans Safari (obligatoire — pas Chrome) :</b><br><br>
+          1️⃣ Touchez le bouton <b>Partager</b> ⊞<br>
+          <span style="color:#94a3b8;font-size:.8rem">le carré avec la flèche qui monte, en bas de l'écran, au centre</span><br>
+          2️⃣ Faites défiler la liste vers le bas<br>
+          3️⃣ Touchez <b>« Sur l'écran d'accueil »</b><br>
+          <span style="color:#94a3b8;font-size:.8rem">si vous ne le voyez pas, faites défiler jusqu'au bout puis touchez « Modifier les actions… » et ajoutez-le</span><br>
+          4️⃣ Touchez <b>« Ajouter »</b> en haut à droite<br><br>
+          ✨ C'est fait : l'icône Bike in Paris est sur votre écran d'accueil, l'app s'ouvrira plein écran comme une vraie app.
+        </div>
+        <button class="btn-main" id="btnCloseInstall">C'est noté !</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ovGeo" style="display:none">
+      <div class="sheet">
+        <h2>📍 Activer ma localisation</h2>
+        <div id="geoHelp" class="steps"></div>
+        <button class="btn-main" id="btnRetryGeo">✅ J'ai activé — réessayer</button>
+        <button class="btn-close" id="btnCloseGeo">Plus tard — utiliser le domicile</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ovPark" style="display:none">
+      <div class="sheet">
+        <h2>🅿️ Où garer le vélo</h2>
+        <div id="parkList"></div>
+        <button class="btn-close" id="btnClosePark">Fermer</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ovGuide" style="display:none">
+      <div class="sheet">
+        <h2 id="guideTitle">🧭 Itinéraire</h2>
+        <div id="guideSteps" class="steps-guide"></div>
+        <button class="btn-main" id="btnAppleMaps">🗺️ Guidage dans l'app Plans</button>
+        <button class="btn-close" id="btnCloseGuide">Fermer</button>
+      </div>
+    </div>
+
     <script>
       const API = "/api";
-      const HOME = { lat: 48.89883, lon: 2.37933, label: "Domicile (128 bd Macdonald)" };
-      let pos = null;
-      let lastAll = null;
+      const VELIB_API = "https://tdqr.ovh/api";
+      const DEFAULT_HOME = { lat: 48.89883, lon: 2.37933, label: "128 bd Macdonald" };
       const $ = (id) => document.getElementById(id);
-      const setMsg = (t, cls) => $("msg").innerHTML = t ? `<div class="msg ${cls}">${t}</div>` : "";
+      const store = {
+        get: (k, d) => { try { const v = localStorage.getItem("velib_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+        set: (k, v) => { try { localStorage.setItem("velib_" + k, JSON.stringify(v)); } catch (e) {} }
+      };
+      let home = store.get("home", DEFAULT_HOME);
+      let work = store.get("work", null);
+      let defMode = store.get("default", "home");
+      let pos = null, lastAll = null, lastPos = null, geoTimer = null, searchToken = 0;
+
+      const setMsg = (t, cls) => { const m = $("msg"); m.textContent = t; m.className = "msg show " + cls; };
+      const clearMsg = () => { $("msg").className = "msg"; };
       const rel = (iso) => {
         if (!iso) return "date inconnue";
         const h = Math.round((Date.now() - Date.parse(iso)) / 3600000);
-        if (h < 1) return "il y a moins d'1h";
-        if (h < 48) return "il y a " + h + "h";
+        if (h < 1) return "il y a moins d'1h"; if (h < 48) return "il y a " + h + "h";
         return "il y a " + Math.round(h / 24) + " jours";
       };
       const hav = (lat1, lon1, lat2, lon2) => {
@@ -71,112 +210,336 @@
         return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
       };
       async function getJSON(url) {
-        const r = await fetch(url);
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
+        if (!url.startsWith("/api")) {
+          const atts = [url, "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)];
+          for (const t of atts) { try { const r = await fetch(t); if (!r.ok) continue; return await r.json(); } catch (e) {} }
+          throw new Error("géocodage inaccessible");
+        }
+        const direct = VELIB_API + url.slice(4);
+        const proxied = "https://api.allorigins.win/raw?url=" + encodeURIComponent(direct);
+        const atts = sessionStorage.velibMode === "direct" ? [direct]
+          : sessionStorage.velibMode === "proxied" ? [proxied] : [url, direct, proxied];
+        for (const t of atts) {
+          try {
+            const r = await fetch(t);
+            if (!r.ok) continue;
+            const j = await r.json();
+            if (j && j.success === false) continue;
+            if (t === direct) sessionStorage.velibMode = "direct"; else if (t === proxied) sessionStorage.velibMode = "proxied";
+            return j;
+          } catch (e) {}
+        }
+        throw new Error("API inaccessible");
       }
       async function geocode(q) {
-        const qs = encodeURIComponent(q + " Paris");
-        const providers = [
-          async () => {
-            const d = await getJSON("https://photon.komoot.io/api/?limit=1&q=" + qs);
-            const f = d.features && d.features[0];
-            return f && { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], label: f.properties.name || q };
-          },
-          async () => {
-            const d = await getJSON("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + qs);
-            return d[0] && { lat: +d[0].lat, lon: +d[0].lon, label: d[0].display_name || q };
-          },
-          async () => {
-            const d = await getJSON("https://api-adresse.data.gouv.fr/search/?limit=1&q=" + qs);
-            return d.features && d.features[0] && { lat: d.features[0].geometry.coordinates[1], lon: d.features[0].geometry.coordinates[0], label: d.features[0].properties.label || q };
-          },
+        const qs = encodeURIComponent(q + ", Paris, France");
+        const provs = [
+          async () => { const d = await getJSON("https://photon.komoot.io/api/?limit=1&q=" + qs);
+            const f = d.features && d.features[0]; return f && { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], label: f.properties.name || q }; },
+          async () => { const d = await getJSON("https://api-adresse.data.gouv.fr/search/?limit=1&q=" + qs);
+            const f = d.features && d.features[0]; return f && { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], label: f.properties.label || q }; },
+          async () => { const d = await getJSON("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + qs);
+            return d[0] && { lat: +d[0].lat, lon: +d[0].lon, label: q }; },
         ];
-        for (const p of providers) {
-          try { const r = await p(); if (r) return r; } catch (e) { /* essai suivant */ }
-        }
-        throw new Error("lieu introuvable");
+        for (const p of provs) { try { const r = await p(); if (r) return r; } catch (e) {} }
+        return null;
       }
-      async function search(p) {
-        setMsg("Recherche en cours…", "info");
-        $("results").innerHTML = "";
+      async function search(p, label) {
+        const tok = ++searchToken;
+        lastPos = p;
+        setMsg("Recherche autour de " + (label || p.label) + "…", "info");
+        $("results").innerHTML = '<div class="spinner"></div>';
+        $("top3").innerHTML = "";
+        window.scrollTo({ top: 0 });
         let data;
-        try {
-          data = await getJSON(`${API}/stations/near?latitude=${p.lat}&longitude=${p.lon}&radius=600`);
-        } catch (e) {
-          setMsg("Impossible de joindre l'API Vélib (" + e.message + "). Vérifiez votre connexion, puis rechargez la page. Si ça persiste, ouvrez velibest.fr.", "err");
-          return;
-        }
+        try { data = await getJSON(`${API}/stations/near?latitude=${p.lat}&longitude=${p.lon}&radius=700`); }
+        catch (e) { if (tok !== searchToken) return;
+          setMsg("Impossible de joindre l'API Vélib (" + e.message + "). Vérifiez la connexion puis rechargez la page.", "err");
+          $("results").innerHTML = ""; return; }
+        if (tok !== searchToken) return;
         const stations = (data.data || []).filter(s => s.mechanical_bikes > 0)
-          .map(s => ({ ...s, d: hav(p.lat, p.lon, s.latitude, s.longitude) }))
-          .sort((a, b) => a.d - b.d);
-        let html = "", n = 0;
-        const allThree = [];
+          .map(s => ({ ...s, d: hav(p.lat, p.lon, s.latitude, s.longitude) })).sort((a, b) => a.d - b.d);
+        const all = []; let html = "";
         for (const s of stations) {
+          if (all.filter(b => b.dist < 600).length > 24) break;
           try {
             const bd = await getJSON(`${API}/bikes/station/${s.id}/available`);
+            if (tok !== searchToken) return;
             const three = (bd.data || []).filter(b => b.type === "mechanical" && b.bikeRate === 3);
             if (!three.length) continue;
-            n += three.length;
-            for (const b of three) allThree.push({
-              station: s.name, dist: s.d, dock: b.dockPosition,
+            for (const b of three) all.push({
+              station: s.name, dist: s.d, dock: b.dockPosition, slat: s.latitude, slon: s.longitude,
               bike: String(b.id).replace("bike_", ""),
-              score: b.score ?? null,
-              lastUse: b.last_updated ? Date.parse(b.last_updated) : null,
-              ts: b.lastRateDate ? Date.parse(b.lastRateDate) : null,
-              relDate: rel(b.lastRateDate)
+              score: b.score ?? null, lastUse: b.last_updated ? Date.parse(b.last_updated) : null,
+              ts: b.lastRateDate ? Date.parse(b.lastRateDate) : null, relDate: rel(b.lastRateDate)
             });
-            html += `<div class="card"><h2>${s.name}</h2>
-              <div class="dist">à ${Math.round(s.d)} m — ${three.length} vélo(s) vert(s) 3 ⭐</div>
+            html += `<div class="card"><h2><span>${s.name}</span><span class="d">à ${Math.round(s.d)} m</span></h2>
               <ul>` + three.map(b =>
-                `<li>Borne n°${b.dockPosition ?? "?"} — dernier avis : <span class="ok">${rel(b.lastRateDate)}</span>
-                 <div class="bike">vélo ${String(b.id).replace("bike_", "")}</div></li>`).join("") +
+                `<li class="nav" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">Borne n°${b.dockPosition ?? "?"} — dernier avis : <span class="ok">${rel(b.lastRateDate)}</span>
+                 <div class="bike">vélo ${String(b.id).replace("bike_", "")}${b.score != null ? " · score " + b.score + "/100" : ""}</div>
+                 <div class="navhint">🧭 toucher pour le guidage à pied</div></li>`).join("") +
               `</ul></div>`;
-          } catch (e) { /* station ignorée */ }
+          } catch (e) {}
         }
-        setMsg("");
-        lastAll = allThree;
-        const topHtml = topHtmlFor(allThree);
-        $("results").innerHTML = topHtml + (html || `<div class="msg info">Aucun vélo vert 3 ⭐ trouvé dans un rayon de 600 m autour de : ${p.label}.</div>`);
+        if (tok !== searchToken) return;
+        clearMsg();
+        lastAll = all;
+        $("results").innerHTML = html || `<div class="card">Aucun vélo vert 3 ⭐ trouvé dans un rayon de 600 m autour de : ${label || p.label}.</div>`;
+        $("top3").innerHTML = top3Html(all);
       }
-      const medals = ["🥇", "🥈"];
-      function topHtmlFor(all) {
+      function top3Html(all) {
         if (!all || !all.length) return "";
-        const ranked = [...all].sort((a, b) =>
-          (a.dist - b.dist) ||
-          ((b.score ?? -1) - (a.score ?? -1)) ||
-          ((b.lastUse ?? 0) - (a.lastUse ?? 0))
-        ).slice(0, 2);
-        return ranked.map((b, i) =>
-          `<div class="card topcard"><h2>${medals[i]} Top choix ${i + 1}</h2>
-            <div class="dist">${b.station} — à ${Math.round(b.dist)} m</div>
-            <ul><li>Borne n°${b.dock ?? "?"} — score Velibest : <span class="ok">${b.score ?? "?"}/100</span>
-            <div class="bike">vélo ${b.bike} · dernière utilisation : ${b.lastUse ? rel(new Date(b.lastUse).toISOString()) : "inconnue"}</div></li></ul></div>`).join("");
+        const now = Date.now();
+        // Meilleures options : < 250 m ET score Velibest >= 75/100, tri par score puis distance
+        const elite = all.filter(b => b.dist < 250 && (b.score ?? 0) >= 75)
+          .sort((a, b) => (b.score - a.score) || (a.dist - b.dist));
+        // Défaut : 3 étoiles avec avis <= 7 jours (hors élite), tri par fraîcheur puis score
+        const fallback = all.filter(b => !elite.includes(b) && b.ts && (now - b.ts) <= 7 * 864e5)
+          .sort((a, b) => (b.ts - a.ts) || ((b.score ?? 0) - (a.score ?? 0)));
+        const bests = elite.concat(fallback).slice(0, 2);
+        // Top 3 : le plus proche, départagé par la meilleure note Velibest
+        const alt = all.filter(b => !bests.includes(b))
+          .sort((a, b) => (a.dist - b.dist) || ((b.score ?? 0) - (a.score ?? 0)))[0];
+        const cards = bests.map((b, i) => card(b, ["🥇", "🥈"][i], "Top " + (i + 1)))
+          .concat(alt ? [card(alt, "🥉", "Top 3")] : []);
+        return cards.join("");
       }
-      $("btnSearch").onclick = async () => {
-        const q = $("place").value.trim();
-        if (!q) { setMsg("Indiquez un lieu, ou utilisez 📍 Position actuelle / 🏠 Domicile.", "err"); return; }
-        try { pos = await geocode(q); await search(pos); }
-        catch (e) { setMsg("Erreur : " + e.message, "err"); }
+      const card = (b, medal, label) =>
+        `<div class="topcard"><h2>${medal} ${label}</h2>
+          <div class="dist">${b.station} — à ${Math.round(b.dist)} m</div>
+          <ul><li class="nav" data-lat="${b.slat}" data-lon="${b.slon}" data-name="${b.station}" data-dock="${b.dock ?? "?"}">Borne n°${b.dock ?? "?"}${b.score != null ? " — score Velibest : <span class=\"ok\">" + b.score + "/100</span>" : ""}
+            <div class="bike">vélo ${b.bike} · avis 3 ⭐ ${b.relDate}</div>
+            <div class="navhint">🧭 toucher pour le guidage à pied</div></li></ul>
+        </div>`;
+
+      function setSeg(mode) {
+        ["segGeo", "segHome", "segWork"].forEach(id => $(id).classList.remove("on"));
+        if (mode) $(mode === "geo" ? "segGeo" : mode === "work" ? "segWork" : "segHome").classList.add("on");
+      }
+      async function goHome() { setSeg("home"); await search(home, "domicile"); }
+      async function goWork() {
+        if (!work) { openSettings(); setMsg("Définissez votre adresse de travail dans les réglages 💼", "info"); return; }
+        setSeg("work"); await search(work, "travail");
+      }
+      // Assistant localisation : détecte le contexte et affiche le bon chemin iOS
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      function geoHelpHtml() {
+        if (isStandalone)
+          return `L'app est installée sur votre écran d'accueil — le réglage est très court :<br><br>
+            1️⃣ Ouvrez les <b>Réglages</b> de l'iPhone<br>
+            2️⃣ Faites défiler et touchez <b>Bike in Paris</b><br>
+            3️⃣ Touchez <b>Localisation</b><br>
+            4️⃣ Choisissez <b>« Lors de l'utilisation de l'app »</b><br><br>
+            puis revenez ici et touchez <b>« J'ai activé — réessayer »</b> ci-dessous.`;
+        return `Vous êtes dans Safari — suivez ces étapes :<br><br>
+          1️⃣ Ouvrez les <b>Réglages</b> → <b>Confidentialité et sécurité</b> → <b>Services de localisation</b><br>
+          2️⃣ Vérifiez que le toggle <b>Services de localisation</b> est <b>vert</b> (activé)<br>
+          3️⃣ Dans la liste des apps, cherchez <b>Safari</b> (ou « Site web Safari »)<br>
+          4️⃣ Touchez-le et choisissez <b>« Lors de l'utilisation de l'app »</b> ou <b>« Demander à chaque fois »</b><br>
+          5️⃣ Revenez ici et touchez <b>« J'ai activé — réessayer »</b> : la page se rechargera et le popup iOS de localisation apparaîtra<br><br>
+          💡 Astuce : installez l'app sur votre écran d'accueil (bouton 📲 en haut) — l'app aura sa propre entrée dans les Réglages et son propre consentement, beaucoup plus simple.`;
+      }
+      function openGeoHelp() {
+        $("geoHelp").innerHTML = geoHelpHtml();
+        $("ovGeo").style.display = "flex";
+      }
+      $("btnRetryGeo").onclick = () => {
+        // iOS garde le refus en mémoire tant que la page n'est pas rechargée :
+        // on recharge et la page relancera la localisation automatiquement à l'ouverture.
+        sessionStorage.setItem("autoGeo", "1");
+        location.reload();
       };
-      $("btnGeo").onclick = () => {
-        if (!navigator.geolocation) { setMsg("Géolocalisation non disponible sur cet appareil.", "err"); return; }
-        if (!window.isSecureContext) { setMsg("La géolocalisation exige un contexte sécurisé. Si le bouton ne marche pas, tapez votre lieu dans le champ texte.", "err"); return; }
-        setMsg("Localisation en cours…", "info");
+      $("btnCloseGeo").onclick = () => { $("ovGeo").style.display = "none"; goHome(); };
+      function goGeo() {
+        setSeg("geo");
+        if (!navigator.geolocation) { setMsg("Géolocalisation non supportée par ce navigateur.", "err"); return; }
+        setMsg("Localisation en cours… 📡", "info");
         navigator.geolocation.getCurrentPosition(
-          async (g) => { pos = { lat: g.coords.latitude, lon: g.coords.longitude, label: "ma position" }; await search(pos); },
-          () => setMsg("Géolocalisation refusée ou indisponible. Tapez un lieu à la place.", "err"),
-          { timeout: 10000 });
+          async (g) => { pos = { lat: g.coords.latitude, lon: g.coords.longitude, label: "ma position" }; await search(pos, "ma position"); },
+          (e) => {
+            if (e.code === 1) {
+              // Permission refusée : on ouvre l'assistant pas-à-pas adapté au contexte
+              setMsg("Localisation refusée — ouvrez l'assistant ci-dessous pour l'activer en 4 étapes 👇", "err");
+              openGeoHelp();
+            } else if (e.code === 3) {
+              setMsg("GPS trop lent ⏱ — vérifiez que la localisation est active, ou utilisez Domicile.", "err");
+            } else {
+              setMsg("Position indisponible 📵 — vérifiez les services de localisation, ou tapez un lieu.", "err");
+            }
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+      }
+      $("place").addEventListener("input", () => {
+        clearTimeout(geoTimer);
+        const q = $("place").value.trim();
+        if (q.length < 4) return;
+        geoTimer = setTimeout(async () => {
+          const p = await geocode(q);
+          if (!p) { setMsg("Lieu introuvable 😕 — essayez avec plus de précision", "err"); return; }
+          setSeg(null); await search(p, p.label);
+        }, 900);
+      });
+      function openSettings() {
+        $("inHome").value = home.label || ""; $("inWork").value = work ? work.label : ""; $("inDefault").value = defMode;
+        $("ovSettings").style.display = "flex";
+      }
+      $("btnSettings").onclick = openSettings;
+      $("btnCloseSettings").onclick = () => { $("ovSettings").style.display = "none"; };
+      $("btnInstall").onclick = () => { $("ovInstall").style.display = "flex"; };
+      $("btnCloseInstall").onclick = () => { $("ovInstall").style.display = "none"; };
+      $("btnSave").onclick = async () => {
+        const hq = $("inHome").value.trim(), wq = $("inWork").value.trim();
+        defMode = $("inDefault").value; store.set("default", defMode);
+        if (hq) { const p = await geocode(hq); if (p) { home = p; store.set("home", p); } }
+        if (wq) { const p = await geocode(wq); if (p) { work = p; store.set("work", p); } else { work = null; store.set("work", null); } }
+        $("ovSettings").style.display = "none";
+        setMsg("Réglages enregistrés ✅", "info"); setTimeout(clearMsg, 2500);
+        if (defMode === "home") goHome(); else if (defMode === "work" && work) goWork();
       };
-      $("btnHome").onclick = () => search(HOME);
-      $("btnTop").onclick = async () => {
-        const stripTop = () => document.querySelectorAll(".topcard").forEach(el => el.remove());
-        if (!lastAll) { await search(pos || HOME); return; }
-        stripTop();
-        $("results").innerHTML = topHtmlFor(lastAll) + $("results").innerHTML;
-        window.scrollTo({ top: 0, behavior: "smooth" });
+      $("segGeo").onclick = goGeo;
+      $("segHome").onclick = goHome;
+      $("segWork").onclick = goWork;
+      $("ovSettings").addEventListener("click", (e) => { if (e.target === $("ovSettings")) $("ovSettings").style.display = "none"; });
+      $("ovInstall").addEventListener("click", (e) => { if (e.target === $("ovInstall")) $("ovInstall").style.display = "none"; });
+      // —— Guidage à pied vers la station ——
+      const MANEUVERS = {
+        depart: ["⬆", "Départ"], continue: ["⬆", "Tout droit"], "new name": ["⬆", "Continuez sur"],
+        "turn left": ["↰", "À gauche"], "turn right": ["↱", "À droite"],
+        "slight left": ["↖", "Légèrement à gauche"], "slight right": ["↗", "Légèrement à droite"],
+        "sharp left": ["⬅", "Complètement à gauche"], "sharp right": ["➡", "Complètement à droite"],
+        "fork left": ["↖", "Restez à gauche"], "fork right": ["↗", "Restez à droite"],
+        merge: ["⬆", "Rejoignez la voie"], "on ramp": ["⬆", "Continuez"], "off ramp": ["⬆", "Continuez"],
+        "end of road left": ["↰", "Au bout, à gauche"], "end of road right": ["↱", "Au bout, à droite"],
+        notification: ["⬆", "Continuez"], roundabout: ["⟳", "Au rond-point"], rotary: ["⟳", "Au rond-point"],
+        "roundabout turn left": ["⟳", "Rond-point, à gauche"], "roundabout turn right": ["⟳", "Rond-point, à droite"],
+        "exit roundabout": ["⬆", "Sortez du rond-point"], "exit rotary": ["⬆", "Sortez du rond-point"],
+        arrive: ["🎯", "Vous êtes arrivé"]
       };
-      search(HOME);
+      const fmtDist = (m) => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km";
+      async function getRoute(from, to) {
+        const url = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${from.lon},${from.lat};${to.lon},${to.lat}?overview=false&steps=true`;
+        const atts = [url, "https://api.allorigins.win/raw?url=" + encodeURIComponent(url)];
+        for (const t of atts) {
+          try { const r = await fetch(t); if (!r.ok) continue;
+            const j = await r.json();
+            if (j.code === "Ok" && j.routes && j.routes[0]) return j.routes[0];
+          } catch (e) {}
+        }
+        return null;
+      }
+      const COMPASS = ["⬆ Nord", "↗ Nord-Est", "➡ Est", "↘ Sud-Est", "⬇ Sud", "↙ Sud-Ouest", "⬅ Ouest", "↖ Nord-Ouest"];
+      function bearing(from, to) {
+        const r = Math.PI / 180, y = Math.sin((to.lon - from.lon) * r) * Math.cos(to.lat * r);
+        const x = Math.cos(from.lat * r) * Math.sin(to.lat * r) - Math.sin(from.lat * r) * Math.cos(to.lat * r) * Math.cos((to.lon - from.lon) * r);
+        return (Math.atan2(y, x) / r + 360) % 360;
+      }
+      // Repère visuel dans la rue : commerce / point d'intérêt proche du point de manœuvre (OpenStreetMap)
+      const POI_KINDS = { bakery: "Boulangerie", cafe: "Café", restaurant: "Restaurant", fast_food: "Resto rapide",
+        bar: "Bar", pharmacy: "Pharmacie", supermarket: "Supermarché", convenience: "Supérette",
+        school: "École", bank: "Banque", post_office: "Poste", library: "Bibliothèque",
+        hospital: "Hôpital", museum: "Musée", theatre: "Théâtre", hairdresser: "Coiffeur", fuel: "Station-service" };
+      async function landmark(loc) {
+        if (!loc) return null;
+        const q = `[out:json][timeout:5];(node(around:50,${loc[1]},${loc[0]})[amenity~"^(cafe|restaurant|fast_food|bar|pharmacy|school|bank|post_office|library|hospital|museum|theatre|fuel)$"];node(around:50,${loc[1]},${loc[0]})[shop~"^(bakery|supermarket|convenience|hairdresser)$"];);out tags 8;`;
+        const url = "https://overpass-api.de/api/interpreter?data=" + encodeURIComponent(q);
+        try {
+          const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 4000);
+          const r = await fetch(url, { signal: ac.signal });
+          clearTimeout(t);
+          if (!r.ok) return null;
+          const j = await r.json();
+          const el = (j.elements || []).find(e => e.tags && e.tags.name);
+          if (!el) return null;
+          const tg = el.tags, kind = POI_KINDS[tg.amenity] || POI_KINDS[tg.shop] || "";
+          return kind ? kind + (tg.name ? " " + tg.name : "") : (tg.name || null);
+        } catch (e) { return null; }
+      }
+      async function openGuide(el) {
+        const to = { lat: +el.dataset.lat, lon: +el.dataset.lon };
+        const name = el.dataset.name || "la station", dock = el.dataset.dock || "libre";
+        $("guideTitle").textContent = "🧭 " + name;
+        $("guideSteps").innerHTML = '<div class="spinner"></div>';
+        $("ovGuide").style.display = "flex";
+        const from = lastPos || pos || home;
+        const route = await getRoute(from, to);
+        if (!route) {
+          const b = bearing(from, to), d = hav(from.lat, from.lon, to.lat, to.lon);
+          $("guideSteps").innerHTML =
+            `<div class="gstep"><div class="garrow">${COMPASS[Math.round(b / 45) % 8].split(" ")[0]}</div>
+             <div class="gtxt"><div class="gname">Direction ${COMPASS[Math.round(b / 45) % 8].split(" ").slice(1).join(" ")}</div>
+             <div class="gtotal">à vol d'oiseau — itinéraire détaillé indisponible</div></div>
+             <div class="gdist">${fmtDist(d)}</div></div>
+             <div class="garrive">🎯 Station ${name} — borne n°${dock} · ${fmtDist(d)}</div>`;
+          return;
+        }
+        const raw = (route.legs[0].steps || []).filter(s => s.maneuver.type !== "arrive");
+        // Fusion des étapes « tout droit » consécutives (même rue ou sans nom) : une seule ligne avec le total
+        const merged = [];
+        for (const s of raw) {
+          const type = s.maneuver.type;
+          const straight = ["continue", "new name", "notification", "on ramp", "off ramp", "merge", "depart"].includes(type);
+          const prev = merged[merged.length - 1];
+          if (straight && prev && (s.name === prev.name || !s.name)) { prev.dist += s.distance; continue; }
+          merged.push({ type, exit: s.maneuver.exit, name: s.name, dist: s.distance, loc: s.maneuver.location });
+        }
+        // Repère visuel (commerce / point d'intérêt) pour les 5 premières étapes
+        const marks = await Promise.all(merged.slice(0, 5).map(s => landmark(s.loc)));
+        let html = merged.map((s, i) => {
+          const man = MANEUVERS[s.type] || ["⬆", "Continuez"];
+          let instr = man[1];
+          if (s.type.includes("roundabout") || s.type.includes("rotary")) {
+            if (s.exit) instr = "Au rond-point, prenez la " + s.exit + (s.exit === 1 ? "ʳᵉ" : "ᵉ") + " sortie";
+          }
+          const way = s.name ? " — " + s.name : "";
+          const mark = marks[i] ? `<div class="gmark">📍 repère : ${marks[i]}</div>` : "";
+          const min = s.dist > 40 ? " · " + Math.max(1, Math.round(s.dist / 75)) + "′" : "";
+          return `<div class="gstep"><div class="garrow">${man[0]}</div>
+            <div class="gtxt"><div class="gname">${instr}${way}</div>${mark}</div>
+            <div class="gdist">${s.dist > 0 ? fmtDist(s.dist) + min : ""}</div></div>`;
+        }).join("");
+        html += `<div class="garrive">🎯 Station ${name} — borne n°${dock} · ${fmtDist(route.distance)} au total (~${Math.max(1, Math.round(route.duration / 60))} min à pied)</div>`;
+        $("guideSteps").innerHTML = html;
+        $("btnAppleMaps").onclick = () => location.href = `https://maps.apple.com/?daddr=${to.lat},${to.lon}&dirflg=w&q=${encodeURIComponent(name)}`;
+      }
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("li.nav, .park-st");
+        if (el) openGuide(el);
+      });
+      // —— Parking : les 2 stations avec bornes libres les plus proches ——
+      async function openPark() {
+        const p = lastPos || pos || home;
+        $("parkList").innerHTML = '<div class="spinner"></div>';
+        $("ovPark").style.display = "flex";
+        let data;
+        try { data = await getJSON(`${API}/stations/near?latitude=${p.lat}&longitude=${p.lon}&radius=700`); }
+        catch (e) { $("parkList").innerHTML = '<div class="card">API indisponible — vérifiez la connexion puis réessayez.</div>'; return; }
+        const st = (data.data || []).filter(s => s.status === "active" && s.docks_available > 0)
+          .map(s => ({ ...s, d: hav(p.lat, p.lon, s.latitude, s.longitude) }))
+          .sort((a, b) => a.d - b.d).slice(0, 2);
+        if (!st.length) { $("parkList").innerHTML = '<div class="card">Aucune borne libre à moins de 700 m 😕</div>'; return; }
+        const cards = await Promise.all(st.map(async s => {
+          let lastDock = null;
+          try {
+            const bd = await getJSON(`${API}/bikes/station/${s.id}/available`);
+            lastDock = (bd.data || []).reduce((m, b) => (b.last_updated && (!m || Date.parse(b.last_updated) > m)) ? Date.parse(b.last_updated) : m, null);
+          } catch (e) {}
+          return `<div class="st park-st" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="">
+            <h2><span>${s.name}</span><span class="d">à ${Math.round(s.d)} m</span></h2>
+            <div class="bike">🅿️ ${s.docks_available} borne(s) libre(s) sur ${s.capacity}</div>
+            <div class="bike">🚲 dernier vélo branché ${lastDock ? rel(new Date(lastDock).toISOString()) : "—"}</div>
+            <div class="navhint">🧭 toucher pour le guidage à pied</div></div>`;
+        }));
+        $("parkList").innerHTML = cards.join("");
+      }
+      $("btnPark").onclick = openPark;
+      $("btnClosePark").onclick = () => { $("ovPark").style.display = "none"; };
+      $("ovPark").addEventListener("click", (e) => { if (e.target === $("ovPark")) $("ovPark").style.display = "none"; });
+      $("btnCloseGuide").onclick = () => { $("ovGuide").style.display = "none"; };
+      $("ovGuide").addEventListener("click", (e) => { if (e.target === $("ovGuide")) $("ovGuide").style.display = "none"; });
+      if (sessionStorage.getItem("autoGeo") === "1") { sessionStorage.removeItem("autoGeo"); goGeo(); }
+      else if (defMode === "work" && work) goWork();
+      else if (defMode === "geo") goGeo();
+      else goHome();
     </script>
   </body>
 </html>
