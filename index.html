@@ -207,7 +207,7 @@
       let work = store.get("work", null);
       let defMode = store.get("default", "home");
       let pos = null, lastAll = null, lastPos = null, geoTimer = null, searchToken = 0;
-      let customAPI = store.get("apiproxy", "");
+      let customAPI = store.get("apiproxy", "https://bikeinparis.giovanniandolfo.workers.dev");
       // fetch avec délai maximum : jamais de chargement infini
       async function fetchT(url, ms) {
         const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
