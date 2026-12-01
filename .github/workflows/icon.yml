@@ -2,6 +2,8 @@ name: Install app icon
 
 on:
   workflow_dispatch:
+  push:
+    paths: ["icon.trigger"]
 
 permissions:
   contents: write
