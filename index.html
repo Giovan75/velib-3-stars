@@ -6,6 +6,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content="#0e7490" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="/apple-touch-icon.png" />
     <title>Bike in Paris</title>
     <style>
       :root { font-family: system-ui, -apple-system, sans-serif; color: #111827; background: #f0f4f8; }
@@ -45,6 +47,9 @@
       li.nav { cursor: pointer; }
       li.nav:active { background: #ecfdf5; }
       .navhint { font-size: .68rem; color: #94a3b8; margin-top: 2px; }
+      .docknum { display: inline-block; min-width: 1.4em; padding: 1px 8px; margin: 0 2px;
+        background: #0e7490; color: #fff; font-weight: 900; font-size: 1.05rem;
+        border-radius: 8px; text-align: center; vertical-align: -1px; }
       .steps-guide .gstep { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
       .steps-guide .gstep:last-child { border-bottom: none; }
       .garrow { font-size: 1.7rem; width: 36px; text-align: center; flex-shrink: 0; }
@@ -299,7 +304,7 @@
             });
             html += `<div class="card"><h2><span>${s.name}</span><span class="d">à ${Math.round(s.d)} m</span></h2>
               <ul>` + three.map(b =>
-                `<li class="nav" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">Borne n°${b.dockPosition ?? "?"} — dernier avis : <span class="ok">${rel(b.lastRateDate)}</span>
+                `<li class="nav" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">Borne <span class="docknum">${b.dockPosition ?? "?"}</span> — avis <span class="ok">${rel(b.lastRateDate)}</span>
                  <div class="bike">vélo ${String(b.id).replace("bike_", "")}${b.score != null ? " · score " + b.score + "/100" : ""}</div>
                  <div class="navhint">🧭 toucher pour le guidage à pied</div></li>`).join("") +
               `</ul></div>`;
@@ -331,7 +336,7 @@
       const card = (b, medal, label) =>
         `<div class="topcard"><h2>${medal} ${label}</h2>
           <div class="dist">${b.station} — à ${Math.round(b.dist)} m</div>
-          <ul><li class="nav" data-lat="${b.slat}" data-lon="${b.slon}" data-name="${b.station}" data-dock="${b.dock ?? "?"}">Borne n°${b.dock ?? "?"}${b.score != null ? " — score Velibest : <span class=\"ok\">" + b.score + "/100</span>" : ""}
+          <ul><li class="nav" data-lat="${b.slat}" data-lon="${b.slon}" data-name="${b.station}" data-dock="${b.dock ?? "?"}">Borne <span class="docknum">${b.dock ?? "?"}</span>${b.score != null ? " — score Velibest : <span class=\"ok\">" + b.score + "/100</span>" : ""}
             <div class="bike">vélo ${b.bike} · avis 3 ⭐ ${b.relDate}</div>
             <div class="navhint">🧭 toucher pour le guidage à pied</div></li></ul>
         </div>`;
