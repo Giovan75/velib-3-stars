@@ -60,6 +60,7 @@
       .garrive { background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1.5px solid #f59e0b; border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-weight: 700; font-size: .92rem; }
       .gtotal { color: #94a3b8; font-size: .78rem; margin-top: 4px; }
       .icon-btn.park { background: #1d4ed8; color: #fff; font-weight: 900; font-size: .95rem; }
+      .icon-btn.urgent { background: #dc2626; border-color: #b91c1c; color: #fff; font-size: .95rem; }
       .park-st { cursor: pointer; }
       .park-st:active { background: #ecfdf5; }
       .bike { color: #64748b; font-size: .82rem; }
@@ -87,7 +88,7 @@
   </head>
   <body>
     <header>
-      <div class="hdr-left"></div>
+      <div class="hdr-left"><button class="icon-btn urgent" id="btnUrgent" title="Urgence : le vélo vert fonctionnel le plus proche">🚨</button></div>
       <div class="brand">
         <h1>Bike in Paris</h1>
         <div class="stars-row">
@@ -185,6 +186,14 @@
         <div id="diagOut" class="steps">Touchez « Lancer les tests » pour vérifier chaque chemin d'accès à l'API.</div>
         <button class="btn-main" id="btnRunDiag">▶️ Lancer les tests</button>
         <button class="btn-close" id="btnCloseDiag">Fermer</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="ovUrgent" style="display:none">
+      <div class="sheet">
+        <h2>🚨 Vélo vert fonctionnel le plus proche</h2>
+        <div id="urgentList"></div>
+        <button class="btn-close" id="btnCloseUrgent">Fermer</button>
       </div>
     </div>
 
@@ -560,6 +569,38 @@
         $("parkList").innerHTML = cards.join("");
       }
       $("btnPark").onclick = openPark;
+      // —— Urgence : le vélo vert fonctionnel le plus proche, peu importe les étoiles ——
+      async function openUrgent() {
+        const p = lastPos || pos || home;
+        $("urgentList").innerHTML = '<div class="spinner"></div>';
+        $("ovUrgent").style.display = "flex";
+        let data;
+        try { data = await getJSON(`${API}/stations/near?latitude=${p.lat}&longitude=${p.lon}&radius=1000`); }
+        catch (e) { $("urgentList").innerHTML = '<div class="card">API indisponible — vérifiez la connexion puis réessayez.</div>'; return; }
+        const stations = (data.data || []).filter(s => s.mechanical_bikes > 0)
+          .map(s => ({ ...s, d: hav(p.lat, p.lon, s.latitude, s.longitude) })).sort((a, b) => a.d - b.d);
+        const cards = []; let si = 0;
+        while (cards.length < 3 && si < stations.length && stations[si].d < 900) {
+          const s = stations[si++];
+          try {
+            const bd = await getJSON(`${API}/bikes/station/${s.id}/available`);
+            // Fonctionnel = validé par Velibest : au moins une note (1 à 3 étoiles), peu importe laquelle
+            const picks = (bd.data || []).filter(b => b.type === "mechanical" && (b.bikeRate ?? 0) >= 1)
+              .sort((a, b) => (b.bikeRate ?? 0) - (a.bikeRate ?? 0));
+            if (!picks.length) continue;
+            const b = picks[0];
+            cards.push(`<div class="card park-st" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">
+              <h2><span>${cards.length === 0 ? "🥇 " : ""}${s.name}</span><span class="d">à ${Math.round(s.d)} m</span></h2>
+              <div class="bike">Borne <span class="docknum">${b.dockPosition ?? "?"}</span> · vélo ${String(b.id).replace("bike_", "")}</div>
+              <div class="bike">⭐ ${b.bikeRate}/3 — validé fonctionnel (Velibest)${b.score != null ? " · score " + b.score + "/100" : ""}</div>
+              <div class="navhint">🧭 toucher pour le guidage à pied</div></div>`);
+          } catch (e) {}
+        }
+        $("urgentList").innerHTML = cards.join("") || '<div class="card">Aucun vélo vert validé fonctionnel à moins de 900 m 😕</div>';
+      }
+      $("btnUrgent").onclick = openUrgent;
+      $("btnCloseUrgent").onclick = () => { $("ovUrgent").style.display = "none"; };
+      $("ovUrgent").addEventListener("click", (e) => { if (e.target === $("ovUrgent")) $("ovUrgent").style.display = "none"; });
       $("btnClosePark").onclick = () => { $("ovPark").style.display = "none"; };
       $("ovPark").addEventListener("click", (e) => { if (e.target === $("ovPark")) $("ovPark").style.display = "none"; });
       $("btnCloseGuide").onclick = () => { $("ovGuide").style.display = "none"; };
