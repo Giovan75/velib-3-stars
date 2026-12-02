@@ -571,9 +571,21 @@
       $("btnPark").onclick = openPark;
       // —— Urgence : le vélo vert fonctionnel le plus proche, peu importe les étoiles ——
       async function openUrgent() {
-        const p = lastPos || pos || home;
-        $("urgentList").innerHTML = '<div class="spinner"></div>';
+        $("urgentList").innerHTML = '<div class="spinner"></div><div style="text-align:center;color:#94a3b8;font-size:.8rem">Localisation en cours… 📡</div>';
         $("ovUrgent").style.display = "flex";
+        // Toujours la position GPS du téléphone en priorité
+        const p = await new Promise((resolve) => {
+          if (!navigator.geolocation) return resolve(null);
+          navigator.geolocation.getCurrentPosition(
+            (g) => resolve({ lat: g.coords.latitude, lon: g.coords.longitude }),
+            () => resolve(null),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 });
+        });
+        if (!p) {
+          $("urgentList").innerHTML = '<div class="card">📍 Localisation refusée ou indisponible.<br><br>Touchez le bouton <b>📍 Position</b> (l\'assistant s\'ouvrira si l\'autorisation manque), puis réessayez 🚨.</div>';
+          return;
+        }
+        pos = p; lastPos = p;
         let data;
         try { data = await getJSON(`${API}/stations/near?latitude=${p.lat}&longitude=${p.lon}&radius=1000`); }
         catch (e) { $("urgentList").innerHTML = '<div class="card">API indisponible — vérifiez la connexion puis réessayez.</div>'; return; }
