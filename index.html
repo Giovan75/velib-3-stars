@@ -311,15 +311,20 @@
             if (tok !== searchToken) return;
             const three = (bd.data || []).filter(b => b.type === "mechanical" && b.bikeRate === 3);
             if (!three.length) continue;
-            for (const b of three) all.push({
+            // Dernier trajet réel de chaque vélo (même donnée que Velibest), en parallèle
+            const rides = await Promise.all(three.map(b =>
+              getJSON(`${API}/rides/bike/${b.id}?limit=1`)
+                .then(r => (r.data && r.data[0] && r.data[0].end_time) || null)
+                .catch(() => null)));
+            for (const [i, b] of three.entries()) all.push({
               station: s.name, dist: s.d, dock: b.dockPosition, slat: s.latitude, slon: s.longitude,
               bike: String(b.id).replace("bike_", ""),
               score: b.score ?? null, lastUse: b.last_updated ? Date.parse(b.last_updated) : null,
-              ts: b.lastRateDate ? Date.parse(b.lastRateDate) : null, relDate: relUse(b.last_updated)
+              ts: b.lastRateDate ? Date.parse(b.lastRateDate) : null, relDate: relUse(rides[i])
             });
             html += `<div class="card"><h2><span>${s.name}</span><span class="d">à ${Math.round(s.d)} m</span></h2>
-              <ul>` + three.map(b =>
-                `<li class="nav" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">Borne <span class="docknum">${b.dockPosition ?? "?"}</span> — utilisé <span class="ok">${relUse(b.last_updated)}</span>
+              <ul>` + three.map((b, i) =>
+                `<li class="nav" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">Borne <span class="docknum">${b.dockPosition ?? "?"}</span> — utilisé <span class="ok">${relUse(rides[i])}</span>
                  <div class="bike">vélo ${String(b.id).replace("bike_", "")}${b.score != null ? " · score " + b.score + "/100" : ""}</div>
                  <div class="navhint">🧭 toucher pour le guidage à pied</div></li>`).join("") +
               `</ul></div>`;
