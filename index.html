@@ -234,6 +234,14 @@
         if (h < 1) return "il y a moins d'1h"; if (h < 48) return "il y a " + h + "h";
         return "il y a " + Math.round(h / 24) + " jours";
       };
+      // Dernière utilisation : heures jusqu'à 24h, puis jours
+      const relUse = (iso) => {
+        if (!iso) return "—";
+        const h = (Date.now() - Date.parse(iso)) / 3600000;
+        if (h < 1) return "il y a moins d'1h";
+        if (h < 24) return "il y a " + Math.floor(h) + "h";
+        return "il y a " + Math.round(h / 24) + " jours";
+      };
       const hav = (lat1, lon1, lat2, lon2) => {
         const R = 6371000, r = Math.PI / 180;
         const a = Math.sin((lat2-lat1)*r/2)**2 + Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin((lon2-lon1)*r/2)**2;
@@ -307,11 +315,11 @@
               station: s.name, dist: s.d, dock: b.dockPosition, slat: s.latitude, slon: s.longitude,
               bike: String(b.id).replace("bike_", ""),
               score: b.score ?? null, lastUse: b.last_updated ? Date.parse(b.last_updated) : null,
-              ts: b.lastRateDate ? Date.parse(b.lastRateDate) : null, relDate: rel(b.lastRateDate)
+              ts: b.lastRateDate ? Date.parse(b.lastRateDate) : null, relDate: relUse(b.last_updated)
             });
             html += `<div class="card"><h2><span>${s.name}</span><span class="d">à ${Math.round(s.d)} m</span></h2>
               <ul>` + three.map(b =>
-                `<li class="nav" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">Borne <span class="docknum">${b.dockPosition ?? "?"}</span> — avis <span class="ok">${rel(b.lastRateDate)}</span>
+                `<li class="nav" data-lat="${s.latitude}" data-lon="${s.longitude}" data-name="${s.name}" data-dock="${b.dockPosition ?? "?"}">Borne <span class="docknum">${b.dockPosition ?? "?"}</span> — utilisé <span class="ok">${relUse(b.last_updated)}</span>
                  <div class="bike">vélo ${String(b.id).replace("bike_", "")}${b.score != null ? " · score " + b.score + "/100" : ""}</div>
                  <div class="navhint">🧭 toucher pour le guidage à pied</div></li>`).join("") +
               `</ul></div>`;
@@ -344,7 +352,7 @@
         `<div class="topcard"><h2>${medal} ${label}</h2>
           <div class="dist">${b.station} — à ${Math.round(b.dist)} m</div>
           <ul><li class="nav" data-lat="${b.slat}" data-lon="${b.slon}" data-name="${b.station}" data-dock="${b.dock ?? "?"}">Borne <span class="docknum">${b.dock ?? "?"}</span>${b.score != null ? " — score Velibest : <span class=\"ok\">" + b.score + "/100</span>" : ""}
-            <div class="bike">vélo ${b.bike} · avis 3 ⭐ ${b.relDate}</div>
+            <div class="bike">vélo ${b.bike} · utilisé ${b.relDate}</div>
             <div class="navhint">🧭 toucher pour le guidage à pied</div></li></ul>
         </div>`;
 
